@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2027 // Mom Veloz Tape</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background: #080b12;
+      color: #f3f6fc;
+      font-family: "Courier New", Courier, monospace;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+    .deck {
+      width: min(540px, 100%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 18px;
+      background: linear-gradient(180deg, #131a2b 0%, #0b101b 100%);
+      padding: 26px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+    }
+    .meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      color: #9bb0d8;
+      margin-bottom: 14px;
+    }
+    h1 { font-size: clamp(20px, 4vw, 26px); margin-bottom: 6px; }
+    .sub { font-size: 13px; color: #c4d1ea; margin-bottom: 18px; }
+    .wave {
+      display: flex;
+      align-items: flex-end;
+      gap: 5px;
+      height: 44px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.04);
+      margin-bottom: 16px;
+    }
+    .wave i {
+      flex: 1;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #9ec5ff, #f5b8d8);
+      transform-origin: bottom;
+      animation: pulse 1.2s ease-in-out infinite;
+    }
+    .wave i:nth-child(2n) { animation-delay: 0.2s; }
+    .wave i:nth-child(3n) { animation-delay: 0.45s; }
+    .paused .wave i { animation-play-state: paused; transform: scaleY(0.25); }
+    @keyframes pulse {
+      0%, 100% { transform: scaleY(0.28); opacity: 0.55; }
+      50% { transform: scaleY(1); opacity: 1; }
+    }
+    .tracks {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .trk {
+      flex: 1 1 140px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.03);
+      color: #dce6fa;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .trk.active {
+      background: #eef3ff;
+      color: #090e1a;
+      border-color: #eef3ff;
+    }
+    .box {
+      padding: 16px;
+      border-radius: 12px;
+      background: rgba(130, 178, 255, 0.09);
+      border: 1px solid rgba(130, 178, 255, 0.25);
+      line-height: 1.75;
+      font-size: 13.5px;
+      margin-bottom: 14px;
+    }
+    .foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-size: 12px;
+      color: #9bb0d8;
+    }
+    .toggle {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: transparent;
+      color: #f3f6fc;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="deck" id="deck">
+    <div class="meta">
+      <span>SIDE A // 2027</span>
+      <span>FROM: MOM VELOZ</span>
+    </div>
+    <h1>Midnight Tape for Boys</h1>
+    <div class="sub">Pilih track buat dengerin pesan tahun baru dari Mom Veloz.</div>
+
+    <div class="wave" aria-hidden="true">
+      <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+      <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+    </div>
+
+    <div class="tracks">
+      <button class="trk active" data-id="kartala" type="button">01 · Abang Kartala</button>
+      <button class="trk" data-id="jaerik" type="button">02 · Dede Jaerik</button>
+      <button class="trk" data-id="duo" type="button">03 · Kartala &amp; Jaerik</button>
+    </div>
+
+    <div class="box" id="quote"></div>
+
+    <div class="foot">
+      <span id="label">Now playing: 01 · Abang Kartala</span>
+      <button class="toggle" id="toggleBtn" type="button">Pause Wave</button>
+    </div>
+  </div>
+
+  <script>
+    const tapes = {
+      kartala: {
+        label: "Now playing: 01 · Abang Kartala",
+        text: "Abang Kartala, makasih udah ngelewatin tahun ini dengan kepala tegak. Di 2027, semoga langkahmu makin lapang, rezekimu nggak seret, dan kamu tetap punya ruang buat istirahat. — Mom Veloz"
+      },
+      jaerik: {
+        label: "Now playing: 02 · Dede Jaerik",
+        text: "Dede Jaerik, happy new year sayang. Semoga tahun 2027 penuh kabar baik, makin pede sama prosesmu sendiri, dan jangan lupa makan teratur. — Mom Veloz"
+      },
+      duo: {
+        label: "Now playing: 03 · Kartala & Jaerik",
+        text: "Buat Abang Kartala sama Dede Jaerik, ke mana pun kalian jalan di 2027, doa Mom Veloz selalu nyusul. Saling jaga ya, boys. — Mom Veloz"
+      }
+    };
+
+    const quote = document.getElementById("quote");
+    const label = document.getElementById("label");
+    const deck = document.getElementById("deck");
+    const toggleBtn = document.getElementById("toggleBtn");
+    const trks = document.querySelectorAll(".trk");
+
+    function selectTrack(id) {
+      quote.textContent = tapes[id].text;
+      label.textContent = tapes[id].label;
+      trks.forEach((b) => b.classList.toggle("active", b.dataset.id === id));
+    }
+
+    trks.forEach((btn) => btn.addEventListener("click", () => selectTrack(btn.dataset.id)));
+    toggleBtn.addEventListener("click", () => {
+      const paused = deck.classList.toggle("paused");
+      toggleBtn.textContent = paused ? "Play Wave" : "Pause Wave";
+    });
+
+    selectTrack("kartala");
+  </script>
+</body>
+</html>
